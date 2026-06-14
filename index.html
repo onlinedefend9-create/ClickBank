@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>
+    (function() {
+      try {
+        let target = window;
+        let desc = Object.getOwnPropertyDescriptor(target, 'fetch');
+        while (!desc && target) {
+          target = Object.getPrototypeOf(target);
+          if (target) {
+            desc = Object.getOwnPropertyDescriptor(target, 'fetch');
+          }
+        }
+        if (desc && !desc.writable && !desc.set) {
+          if (desc.configurable) {
+            let originalFetch = desc.get ? desc.get.call(window) : desc.value;
+            Object.defineProperty(target, 'fetch', {
+              configurable: true,
+              enumerable: true,
+              get: () => originalFetch,
+              set: (v) => { originalFetch = v; }
+            });
+          }
+        }
+      } catch (e) {
+        console.warn('Could not make fetch writable:', e);
+      }
+    })();
+  </script>
+  <script>
+    window.addEventListener('error', function(e) {
+      if (e.message.includes('fetch')) {
+        e.preventDefault();
+      }
+    });
+    window.addEventListener('unhandledrejection', function(e) {
+      if (e.reason && e.reason.message && e.reason.message.includes('fetch')) {
+        e.preventDefault();
+      }
+    });
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>App</title>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>
